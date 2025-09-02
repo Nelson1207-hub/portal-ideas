@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portal de Ideias</title>
+<style>
+:root{
+  --bg:#f5f7fb;
+  --card:#ffffff;
+  --primary:#1f7ae0;
+  --accent:#00a884;
+  --text:#1c2430;
+  --muted:#6b778a;
+  --line:#e6e9f0;
+  --ok:#10b981;
+  --dev:#f59e0b;
+  --analysis:#8b5cf6;
+  --open:#3b82f6;
+  --done:#16a34a;
+  --danger:#ef4444;
+  --vote:#10b981;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.35 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Helvetica,Arial,sans-serif}
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+header{grid-column:1/-1;height:56px;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--line);background:#0d1b2a;color:#fff}
+header .brand{font-weight:700}
+.sidebar{padding:16px;border-right:1px solid var(--line);background:#fff}
+.sidebar h3{margin:8px 0 12px;font-size:13px;color:var(--muted);font-weight:600;letter-spacing:.04em}
+.filter{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;cursor:pointer;color:#0f172a;border:1px solid transparent}
+.filter:hover{background:#f2f5fb}
+.filter.active{background:#eef6ff;border-color:#cfe5ff;color:#0b3b88}
+.filter .dot{width:8px;height:8px;border-radius:999px;background:#cbd5e1}
+.content{padding:18px}
+.topbar{display:flex;gap:12px;justify-content:space-between;align-items:center;margin-bottom:12px}
+.btn{appearance:none;border:0;background:var(--primary);color:#fff;padding:10px 14px;border-radius:12px;font-weight:600;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.btn.secondary{background:#fff;color:var(--text);border:1px solid var(--line)}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.search{position:relative;max-width:420px;width:100%}
+.search input{width:100%;padding:10px 36px 10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.search svg{position:absolute;right:10px;top:50%;transform:translateY(-50%)}
+.list{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.row{display:grid;grid-template-columns:32px 1fr auto auto;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);align-items:center}
+.row:last-child{border-bottom:0}
+.avatar{width:32px;height:32px;border-radius:999px;background:#e5edff;color:#1f3ca2;display:grid;place-items:center;font-weight:700}
+.title{font-weight:700;color:#0f172a;margin:0}
+.meta{color:var(--muted);font-size:12px}
+.status{padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid #eaeef6;background:#f8fafc;color:#334155}
+.status.dev{background:#fff7ed;border-color:#ffedd5;color:#9a3412}
+.status.analysis{background:#f5f3ff;border-color:#ede9fe;color:#5b21b6}
+.status.open{background:#eff6ff;border-color:#dbeafe;color:#1d4ed8}
+.status.done{background:#ecfdf5;border-color:#d1fae5;color:#065f46}
+.status.noplan{background:#fef2f2;border-color:#fee2e2;color:#991b1b}
+.vote{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--vote);border-radius:999px;padding:6px 12px;cursor:pointer;font-weight:700;color:#fff;transition:0.2s}
+.vote:hover{opacity:0.85}
+.vote.voted{background:#059669;border-color:#059669}
+.vote .count{min-width:28px;text-align:center;font-weight:700}
+.empty{padding:32px;text-align:center;color:var(--muted)}
+dialog{border:0;border-radius:16px;max-width:560px;width:100%;padding:0;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+dialog::backdrop{background:rgba(13,27,42,.35)}
+.modal{padding:16px}
+.modal h3{margin:0 0 8px}
+.grid{display:grid;gap:12px}
+.grid.two{grid-template-columns:1fr 1fr}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.modal .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+@media (max-width: 960px){
+  .app{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .row{grid-template-columns:32px 1fr auto}
+  .row>.status{display:none}
+}
+</style>
+</head>
+<body>
+<header><div class="brand">Portal de Ideias</div></header>
+<div class="app">
+<aside class="sidebar">
+<h3>Situações</h3>
+<div class="filter active" data-filter="todas"><span class="dot"></span> Todas</div>
+<div class="filter" data-filter="top"><span class="dot"></span> Mais votadas</div>
+<div class="filter" data-filter="novas"><span class="dot"></span> Novas</div>
+<div class="filter" data-filter="Em aberto"><span class="dot" style="background:var(--open)"></span> Em aberto</div>
+<div class="filter" data-filter="Em análise"><span class="dot" style="background:var(--analysis)"></span> Em análise</div>
+<div class="filter" data-filter="Em desenvolvimento"><span class="dot" style="background:var(--dev)"></span> Em desenvolvimento</div>
+<div class="filter" data-filter="Concluído"><span class="dot" style="background:var(--ok)"></span> Concluído</div>
+<div class="filter" data-filter="Sem previsão"><span class="dot" style="background:var(--danger)"></span> Sem previsão</div>
+</aside>
+<main class="content">
+<div class="topbar">
+<button class="btn" id="btnNova">➕ Compartilhar ideia</button>
+<div class="search">
+<input id="q" placeholder="Pesquisar ideia">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z" stroke="currentColor" stroke-width="2"/></svg>
+</div>
+</div>
+<section class="list" id="lista"></section>
+<div class="empty" id="vazio" style="display:none">Nenhum item encontrado.</div>
+</main>
+</div>
+
+<dialog id="dlg">
+<form method="dialog" class="modal" id="formNova">
+<h3>Compartilhar nova ideia</h3>
+<div class="grid">
+<div class="field"><label>Título</label><input required name="titulo"></div>
+<div class="grid two">
+<div class="field"><label>Categoria</label>
+<select name="categoria">
+<option>Financeiro</option>
+<option>Vendas</option>
+<option>Produtos</option>
+<option>Relatórios</option>
+<option>Outros</option>
+</select>
+</div>
+<div class="field"><label>Status</label>
+<select name="status">
+<option>Em aberto</option>
+<option>Em análise</option>
+<option>Em desenvolvimento</option>
+<option>Concluído</option>
+<option>Sem previsão</option>
+</select>
+</div>
+</div>
+<div class="field"><label>Autor (opcional)</label><input name="autor" placeholder="Seu nome"></div>
+<div class="field"><label>Descrição (opcional)</label><textarea name="descricao" rows="4"></textarea></div>
+</div>
+<div class="actions">
+<button class="btn secondary" value="cancel">Cancelar</button>
+<button class="btn" id="btnSalvar" value="default">Salvar</button>
+</div>
+</form>
+</dialog>
+
+<script>
+const GAS_URL='https://script.google.com/macros/s/AKfycbwq_BdheEfg9u9zV0GPP8qHKFIssR0XHrstPMM9385m7yCdsWlSoCcHxua9BTclGcO-/exec';
+const SECRET=''; // se tiver segredo no Apps Script, coloque aqui
+
+let ideas=[];
+let filter='todas';
+const statusClass=s=>s==='Em desenvolvimento'?'dev':s==='Em análise'?'analysis':s==='Em aberto'?'open':s==='Concluído'?'done':s==='Sem previsão'?'noplan':'';
+const initials=name=>(name||'Usuário').split(/\s+/).slice(0,2).map(p=>p[0]).join('').toUpperCase();
+
+function rowTemplate(idea){
+const voted=localStorage.getItem('voted:'+idea.ID);
+return `<div class="row" data-id="${idea.ID}">
+<div class="avatar" title="${idea.Autor||'Usuário'}">${initials(idea.Autor)}</div>
+<div>
+<p class="title">${idea.Título}</p>
+<div class="meta">${idea.Autor||'Anônimo'} · ${idea.Categoria||'Geral'} · ${idea.Data||''}</div>
+</div>
+<div class="status ${statusClass(idea.Status)}">${idea.Status||'Em aberto'}</div>
+<button class="vote ${voted?'voted':''}" onclick="vote('${idea.ID}')" aria-label="Votar nesta ideia">
+<span class="count" id="c-${idea.ID}">${idea.Votos||0}</span> 👍
+</button>
+</div>`;
+}
+
+function render(){
+let list=[...ideas];
+const q=document.getElementById('q').value.toLowerCase().trim();
+if(q) list=list.filter(i=>(i.Título+i.Categoria+i.Autor+i.Status).toLowerCase().includes(q));
+if(filter!=='todas'){
+if(filter==='top') list.sort((a,b)=>(b.Votos||0)-(a.Votos||0));
+else if(filter==='novas') list.sort((a,b)=>new Date(b.Data)-new Date(a.Data));
+else list=list.filter(i=>(i.Status||'').toLowerCase()===filter.toLowerCase());
+}
+document.getElementById('lista').innerHTML=list.map(rowTemplate).join('');
+document.getElementById('vazio').style.display=list.length?'none':'block';
+}
+
+async function api(params){
+const body=new URLSearchParams({...params,secret:SECRET});
+const res=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});
+return res.json();
+}
+
+async function load(){
+const r=await api({action:'list'});
+if(r.ok){ideas=r.data||[];render();}
+else alert('Erro ao carregar: '+(r.error||'desconhecido'));
+}
+
+async function vote(id){
+if(localStorage.getItem('voted:'+id)) return;
+const btn=document.querySelector(`.row[data-id="${id}"] .vote`);
+btn.disabled=true;
+const r=await api({action:'vote',id});
+btn.disabled=false;
+if(r.ok){
+localStorage.setItem('voted:'+id,'1');
+const item=ideas.find(i=>i.ID===id);
+if(item)item.Votos=(item.Votos||0)+1;
+const c=document.getElementById('c-'+id); if(c)c.textContent=Number(c.textContent)+1;
+btn.classList.add('voted');
+}else alert('Erro ao votar: '+(r.error||'desconhecido'));
+}
+
+const dlg=document.getElementById('dlg');
+document.getElementById('btnNova').onclick=()=>dlg.showModal();
+document.getElementById('formNova').addEventListener('submit',async(ev)=>{
+ev.preventDefault();
+const fd=new FormData(ev.target);
+const data=Object.fromEntries(fd.entries());
+const r=await api({action:'add',...data});
+dlg.close(); ev.target.reset();
+if(r.ok){ideas.unshift(r.data);render();}
+else alert('Erro ao salvar: '+(r.error||'desconhecido'));
+});
+
+document.querySelectorAll('.filter').forEach(f=>{
+f.addEventListener('click',()=>{
+document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));
+f.classList.add('active');
+filter=f.dataset.filter; render();
+})
+});
+document.getElementById('q').addEventListener('input',render);
+
+load();
+</script>
+</body>
+</html>
